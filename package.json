@@ -20,8 +20,8 @@
     "next-sanity": "^13.5.1",
     "nodemailer": "^10.6.2",
     "razorpay": "^2.9.8",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
