@@ -8,9 +8,21 @@
     "start": "next start"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@sanity/image-url": "^2.2.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "jsonwebtoken": "^9.0.3",
     "next": "16.4.6",
+    "next-sanity": "^13.5.1",
+    "nodemailer": "^10.6.2",
+    "razorpay": "^2.9.8",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
