@@ -3,16 +3,31 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShoppingBag, SquareArrowUpRightExit } from "lucide-react";
+import { useCartStore } from "@/store/useCartStore";
+import { useWishlistStore } from "@/store/useWishlistStore";
+import { useToastStore } from "@/store/useToastStore";
 
-export default function ProductCard({
-  product,
-  onAddToCart,
-  onToggleWishlist,
-  isWishlisted = false,
-}) {
-  const { _id, title, imageUrl, price, slug } = product;
+export default function ProductCard({ product, buttonText }) {
+  const { _id, title, imageUrl, price, slug, unit } = product;
   const detailsUrl = `/details/${_id}/${slug}`;
   const formattedPrice = Number(price).toLocaleString("en-IN");
+
+  const isWishlisted = useWishlistStore((s) => s.ids.includes(_id));
+  const toggle = useWishlistStore((s) => s.toggle);
+
+  const addToCart = useCartStore((s) => s.add);
+  const inCart = useCartStore((s) => s.ids.includes(_id));
+
+  const showToast = useToastStore((s) => s.show);
+
+  function handleAddToCart() {
+    if (inCart) {
+      showToast(`${title} is already in your cart`, "info");
+    } else {
+      addToCart(_id);
+      showToast(`${title} added to cart`, "success");
+    }
+  }
 
   return (
     <article className="group row-span-4 grid grid-cols-1 grid-rows-subgrid gap-y-0 overflow-hidden rounded-lg bg-base-200 shadow-2xl transition-shadow duration-300 hover:shadow-lg">
@@ -34,8 +49,8 @@ export default function ProductCard({
         <button
           type="button"
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          aria-pressed={isWishlisted}
-          onClick={() => onToggleWishlist?.(product)}
+          aria-pressed={1}
+          onClick={() => toggle(_id)}
           className="btn btn-square btn-sm absolute right-2 top-2 rounded-md border-none bg-base-100 shadow-sm"
         >
           <Heart
@@ -59,16 +74,16 @@ export default function ProductCard({
         </Link>
 
         <p className="mb-3 mt-2 text-lg font-bold tabular-nums sm:text-xl">
-          ₹{formattedPrice}
+          ₹{formattedPrice}{unit && `/${unit}`}
         </p>
 
         <button
           type="button"
-          onClick={() => onAddToCart?.(product)}
+          onClick={handleAddToCart}
           className="btn btn-neutral btn-block rounded-md"
         >
           <ShoppingBag size={16} />
-          Add to cart
+          {buttonText}
         </button>
       </div>
     </article>

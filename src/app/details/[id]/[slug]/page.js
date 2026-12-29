@@ -1,9 +1,14 @@
-import { client } from "@/sanity/client";
+import { Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { ArrowLeft } from "lucide-react";
+import { client } from "@/sanity/client";
 import RazorpayCheckoutButton from "@/components/RazorpayCheckoutButton";
+import ProductDetailsSkeleton from "@/components/products/ProductDetailsSkeleton";
+import Rating from "@/components/Rating";
+import { getRatingSummary } from "@/utils/getRatingSummary";
 
 const PRODUCT_QUERY = `*[_type == "product" && _id == $id][0] {
   _id,
@@ -11,6 +16,7 @@ const PRODUCT_QUERY = `*[_type == "product" && _id == $id][0] {
   "slug": slug.current,
   price,
   description,
+  unit,
   "imageUrl": image.asset->url
 }`;
 
@@ -26,66 +32,78 @@ async function getProduct(id, slug) {
   return client.fetch(PRODUCT_QUERY, { id, slug });
 }
 
-function ProductDetailsSkeleton() {
-  return (
-    <main className="max-w-6xl mx-auto p-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div className="w-full aspect-square rounded-xl bg-gray-200 animate-pulse" />
-
-        <div className="space-y-5">
-          <div className="h-9 w-3/4 rounded bg-gray-200 animate-pulse" />
-          <div className="h-20 w-full rounded bg-gray-200 animate-pulse" />
-          <div className="h-8 w-1/3 rounded bg-gray-200 animate-pulse" />
-          <div className="h-12 w-40 rounded bg-gray-200 animate-pulse" />
-        </div>
-      </div>
-    </main>
-  );
-}
-
 async function ProductDetailsContent({ params }) {
   const { id, slug } = await params;
-
   const product = await getProduct(id, slug);
 
   if (!product) {
     notFound();
   }
 
+  const { average, count } = await getRatingSummary(product._id).catch(() => ({
+    average: 0,
+    count: null,
+  }));
+
   return (
-    <main className="max-w-6xl mx-auto p-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        {product.imageUrl && (
-          <div className="w-125 aspect-square relative">
+    <main className="mx-auto max-w-6xl p-4 sm:p-6">
+      <Link
+        href="/"
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-base-content/70 hover:text-base-content"
+      >
+        <ArrowLeft size={20} />
+        Back to products
+      </Link>
+
+      <article className="grid overflow-hidden rounded-lg bg-base-200 shadow-xl md:grid-cols-2">
+        <div className="relative aspect-square w-full bg-base-300">
+          {product.imageUrl && (
             <Image
               src={product.imageUrl}
-              // width={600}
-              // height={600}
               alt={product.title}
-              className="object-cover rounded-xl"
               fill
+              sizes="(max-width: 768px) 100vw, 576px"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+            />
+          )}
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-8">
+          <h1 className="wrap-break-word text-2xl font-bold">
+            {product.title}
+          </h1>
+          <div className="flex justify-between items-center">
+            <p className="text-2xl font-bold tabular-nums">
+              ₹{Number(product.price).toLocaleString("en-IN")}
+              {product.unit && `/${product.unit}`}
+            </p>
+
+            {count !== null && (
+              <div className="flex items-center gap-2">
+                <Rating readOnly value={average} size={18} />
+                <span className="text-sm text-base-content/70">
+                  {count > 0 ? `${average} (${count})` : "No ratings yet"}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <p className="whitespace-pre-line border-t border-base-300 pt-4 leading-relaxed text-base-content/70">
+            {product.description}
+          </p>
+
+          <div className="mt-auto [&_button]:w-full">
+            <RazorpayCheckoutButton
+              productId={product._id}
+              slug={product.slug}
+              productTitle={product.title}
+              quantity={1}
             />
           </div>
-        )}
-
-        <div>
-          <h1 className="text-3xl font-bold">{product.title}</h1>
-
-          <p className="mt-4 text-gray-600">{product.description}</p>
-
-          <p className="mt-6 text-2xl font-semibold">₹{product.price}</p>
-
-          {/* <button className="mt-6 bg-black text-white px-6 py-3 rounded-lg">
-            Add to Cart
-          </button> */}
-          <RazorpayCheckoutButton
-            productId={product._id}
-            slug={product.slug}
-            productTitle={product.title}
-            quantity={1}
-          />
         </div>
-      </div>
+      </article>
     </main>
   );
 }

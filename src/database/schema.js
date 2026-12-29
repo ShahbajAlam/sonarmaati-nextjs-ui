@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   uuid,
@@ -6,6 +7,9 @@ import {
   integer,
   timestamp,
   index,
+  numeric,
+  primaryKey,
+  check,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -62,4 +66,26 @@ export const orders = pgTable(
       .notNull(),
   },
   (table) => [index("orders_user_id_idx").on(table.userId)],
+);
+
+export const ratings = pgTable(
+  "ratings",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: varchar("product_id", { length: 255 }).notNull(),
+    rating: numeric("rating", {
+      precision: 2,
+      scale: 1,
+      mode: "number",
+    }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.productId, table.userId] }),
+    check("ratings_range", sql`${table.rating} BETWEEN 1 AND 5`),
+  ],
 );

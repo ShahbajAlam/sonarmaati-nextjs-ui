@@ -10,7 +10,8 @@ const PRODUCTS_QUERY = `*[_type == "product"] | order(_createdAt desc) {
   "slug": slug.current,
   price,
   description,
-  "imageUrl": image.asset->url
+  "imageUrl": image.asset->url,
+  unit
 }`;
 
 async function getProducts() {
@@ -32,7 +33,7 @@ async function ProductList() {
     return <p>No products available yet.</p>;
   }
 
-  return <Products products={products} />;
+  return <Products products={products} buttonText="Add to cart" />;
 }
 
 export default function Home() {

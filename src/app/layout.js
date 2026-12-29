@@ -2,6 +2,8 @@ import "./globals.css";
 import { Geist, Geist_Mono } from "next/font/google";
 import AuthProvider from "@/components/AuthProvider";
 import Navbar from "@/components/navbar/Navbar";
+import StoreHydration from "@/components/StoreHydration";
+import Toast from "@/components/Toast";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,6 +30,8 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full pt-25">
         <AuthProvider>
+          <StoreHydration />
+          <Toast />
           <Navbar />
           {children}
         </AuthProvider>
