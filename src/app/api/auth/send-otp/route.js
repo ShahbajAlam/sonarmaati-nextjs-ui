@@ -3,6 +3,9 @@ import { redis } from "@/utils/redis";
 import { otpRateLimit } from "@/utils/rateLimit";
 import transporter from "@/utils/mailer";
 import { generateOTP, hashOTP } from "@/utils/otp";
+import { db } from "@/database/index";
+import { users } from "@/database/schema";
+import { eq } from "drizzle-orm";
 
 export async function POST(request) {
   let email;
@@ -14,7 +17,7 @@ export async function POST(request) {
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { message: "Invalid email address" },
+        { success: false, message: "Invalid email address" },
         { status: 400 },
       );
     }
@@ -27,22 +30,42 @@ export async function POST(request) {
 
     if (!success) {
       return NextResponse.json(
-        { message: "Too many requests. Try again later." },
+        { success: false, message: "Too many requests. Try again later." },
         { status: 429 },
       );
     }
 
-    // Five-minute email cooldown
+    // Check whether email is already registered
+    const [existingUser] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    if (existingUser) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "An account with this email already exists. Please sign in.",
+        },
+        { status: 409 },
+      );
+    }
+
+    // Two-minute email cooldown
     cooldownKey = `otp:cooldown:${email}`;
 
     const cooldown = await redis.set(cooldownKey, "1", {
       nx: true,
-      ex: 5 * 60,
+      ex: 2 * 60,
     });
 
     if (cooldown !== "OK") {
       return NextResponse.json(
-        { message: "Please wait 5 minutes before requesting another OTP." },
+        {
+          success: false,
+          message: "Please wait 2 minutes before requesting another OTP.",
+        },
         { status: 429 },
       );
     }
@@ -78,6 +101,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: "OTP sent successfully.",
+      resendAfter: 120,
     });
   } catch (error) {
     console.error("Send OTP error:", error);
@@ -92,7 +116,7 @@ export async function POST(request) {
     }
 
     return NextResponse.json(
-      { message: "Unable to send OTP. Please try again." },
+      { success: false, message: "Unable to send OTP. Please try again." },
       { status: 500 },
     );
   }

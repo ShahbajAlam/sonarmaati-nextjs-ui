@@ -11,7 +11,7 @@ export async function GET() {
     const token = cookieStore.get("auth-token")?.value;
 
     if (!token) {
-      return NextResponse.json({ user: null });
+      return NextResponse.json({ success: false, user: null });
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -30,7 +30,7 @@ export async function GET() {
     const user = result[0] || null;
 
     if (!user) {
-      return NextResponse.json({ user: null });
+      return NextResponse.json({ success: false, user: null });
     }
 
     return NextResponse.json({

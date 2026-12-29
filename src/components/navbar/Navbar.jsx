@@ -1,0 +1,50 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { useAuthStore } from "@/store/useAuthStore";
+import { HeartPlus, ShoppingCart, Loader, CircleUserRound } from "lucide-react";
+
+export default function Navbar() {
+  const { isLoggedIn, isLoading, logout } = useAuthStore();
+
+  async function handleLogout() {
+    const res = await fetch("/api/auth/logout", {
+      method: "POST",
+    });
+    const data = await res.json();
+    console.log(data);
+    logout();
+  }
+
+  return (
+    <nav className="px-6 py-4 flex justify-between items-center fixed top-0 w-full z-1 bg-base-100 shadow-lg">
+      <Link href="/">
+        <Image
+          src="/sonarmaati_logo.png"
+          width={60}
+          height={60}
+          alt="app logo"
+        />
+      </Link>
+
+      <div className="flex items-center gap-4">
+        <HeartPlus className="cursor-pointer" size={30}  />
+        <ShoppingCart className="cursor-pointer" size={30}  />
+        <div className="flex justify-center">
+          {isLoading && <Loader className="animate-spin" size={30}  />}
+          {!isLoading && isLoggedIn && (
+            <button className="btn text-center" onClick={handleLogout}>
+              Logout
+            </button>
+          )}
+          {!isLoading && !isLoggedIn && (
+            <Link href="/login">
+              <CircleUserRound className="cursor-pointer" size={30}  />
+            </Link> 
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+}

@@ -22,7 +22,7 @@ export async function POST(request) {
       password.length > 128
     ) {
       return NextResponse.json(
-        { message: "Invalid input details." },
+        { success: false, message: "Invalid input details." },
         { status: 400 },
       );
     }
@@ -35,7 +35,7 @@ export async function POST(request) {
         name.trim().length > 100
       ) {
         return NextResponse.json(
-          { message: "Please provide a valid name." },
+          { success: false, message: "Please provide a valid name." },
           { status: 400 },
         );
       }
@@ -44,7 +44,7 @@ export async function POST(request) {
 
       if (!verified) {
         return NextResponse.json(
-          { message: "Please verify your email first." },
+          { success: false, message: "Please verify your email first." },
           { status: 403 },
         );
       }
@@ -59,6 +59,7 @@ export async function POST(request) {
       if (existingUser.length > 0) {
         return NextResponse.json(
           {
+            success: false,
             message: "An account with this email already exists.",
           },
           { status: 409 },
@@ -117,7 +118,7 @@ export async function POST(request) {
 
       if (!user) {
         return NextResponse.json(
-          { message: "Invalid email or password." },
+          { success: false, message: "Invalid email or password." },
           { status: 401 },
         );
       }
@@ -126,7 +127,7 @@ export async function POST(request) {
 
       if (!isPasswordValid) {
         return NextResponse.json(
-          { message: "Invalid email or password." },
+          { success: false, message: "Invalid email or password." },
           { status: 401 },
         );
       }
@@ -162,6 +163,7 @@ export async function POST(request) {
     if (error.code === "23505") {
       return NextResponse.json(
         {
+          success: false,
           message: "An account with this email already exists.",
         },
         { status: 409 },
@@ -169,7 +171,7 @@ export async function POST(request) {
     }
 
     return NextResponse.json(
-      { message: "Something went wrong. Please try again." },
+      { success: false, message: "Something went wrong. Please try again." },
       { status: 500 },
     );
   }

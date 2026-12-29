@@ -10,7 +10,7 @@ export async function POST(request) {
 
     if (!email || typeof otp !== "string" || !/^\d{6}$/.test(otp)) {
       return NextResponse.json(
-        { message: "Invalid email or OTP." },
+        { success: false, message: "Invalid email or OTP." },
         { status: 400 },
       );
     }
@@ -20,7 +20,7 @@ export async function POST(request) {
 
     if (!storedData) {
       return NextResponse.json(
-        { message: "OTP expired or not found." },
+        { success: false, message: "OTP expired or not found." },
         { status: 400 },
       );
     }
@@ -32,7 +32,10 @@ export async function POST(request) {
       await redis.del(key);
 
       return NextResponse.json(
-        { message: "Too many incorrect attempts. Request a new OTP." },
+        {
+          success: false,
+          message: "Too many incorrect attempts. Request a new OTP.",
+        },
         { status: 429 },
       );
     }
@@ -53,7 +56,10 @@ export async function POST(request) {
         }
       }
 
-      return NextResponse.json({ message: "Incorrect OTP." }, { status: 400 });
+      return NextResponse.json(
+        { success: false, message: "Incorrect OTP." },
+        { status: 400 },
+      );
     }
 
     // OTP is valid: mark email as verified
@@ -71,7 +77,7 @@ export async function POST(request) {
     console.error("Verify OTP error:", error);
 
     return NextResponse.json(
-      { message: "Unable to verify OTP." },
+      { success: false, message: "Unable to verify OTP." },
       { status: 500 },
     );
   }

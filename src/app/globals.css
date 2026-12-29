@@ -1,5 +1,16 @@
 @import "tailwindcss";
+@plugin "daisyui" {
+  themes: all;
+}
 
 html {
   scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  scrollbar-width: none;
 }
