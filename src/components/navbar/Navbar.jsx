@@ -6,9 +6,10 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { HeartPlus, ShoppingCart, Loader, CircleUserRound } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
+import UserMenu from "./UserMenu";
 
 export default function Navbar() {
-  const { isLoggedIn, isLoading, logout } = useAuthStore();
+  const { isLoggedIn, isLoading, logout, user } = useAuthStore();
   const cartCount = useCartStore((s) => s.ids.length);
   const wishlistCount = useWishlistStore((s) => s.ids.length);
 
@@ -16,9 +17,9 @@ export default function Navbar() {
     const res = await fetch("/api/auth/logout", {
       method: "POST",
     });
+    if (res.ok) logout();
     const data = await res.json();
     console.log(data);
-    logout();
   }
 
   return (
@@ -52,9 +53,7 @@ export default function Navbar() {
         <div className="flex justify-center">
           {isLoading && <Loader className="animate-spin" size={30} />}
           {!isLoading && isLoggedIn && (
-            <button className="btn text-center" onClick={handleLogout}>
-              Logout
-            </button>
+            <UserMenu name={user?.name} onLogout={handleLogout} />
           )}
           {!isLoading && !isLoggedIn && (
             <Link href="/login">
