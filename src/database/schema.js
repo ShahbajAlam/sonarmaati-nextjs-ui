@@ -89,3 +89,18 @@ export const ratings = pgTable(
     check("ratings_range", sql`${table.rating} BETWEEN 1 AND 5`),
   ],
 );
+
+export const address = pgTable("address", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id").notNull(),
+  address1: text("address1").notNull(),
+  address2: text("address2"),
+  city: text("city").notNull(),
+  district: text("district").notNull(),
+  state: text("state").notNull(),
+  pin: text("pin").notNull(),
+  contactNumber: text("contact_number").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

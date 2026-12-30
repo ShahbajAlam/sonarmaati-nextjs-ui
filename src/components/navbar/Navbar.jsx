@@ -23,7 +23,7 @@ export default function Navbar() {
   }
 
   return (
-    <nav className="px-6 py-4 flex justify-between items-center fixed top-0 w-full z-1 bg-base-100 shadow-lg">
+    <nav className="px-5 py-4 flex justify-between items-center fixed top-0 w-full z-1 bg-base-100 shadow-lg">
       <Link href="/">
         <Image
           src="/sonarmaati_logo.webp"

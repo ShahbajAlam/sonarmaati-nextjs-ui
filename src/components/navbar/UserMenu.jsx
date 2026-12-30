@@ -42,9 +42,9 @@ export default function UserMenu({ name, onLogout }) {
       </button>
 
       {open && (
-        <ul className="menu absolute right-0 top-full z-50 mt-1 w-48 rounded-md border border-base-300 bg-base-100 shadow-xl gap-1">
+        <ul className="menu absolute right-0 top-full z-50 mt-0.5 w-48 rounded-xl bg-secondary shadow-xl gap-2 text-base-100">
           <li>
-            <Link href="/" onClick={close}>
+            <Link href="/profile" onClick={close}>
               <User size={16} /> My Profile
             </Link>
           </li>
