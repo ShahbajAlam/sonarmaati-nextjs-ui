@@ -1,14 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { Image as SanityImage } from "next-sanity/image";
 import { Heart, ShoppingBag, SquareArrowUpRightExit } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
 import { useToastStore } from "@/store/useToastStore";
 
 export default function ProductCard({ product, buttonText }) {
-  const { _id, title, imageUrl, price, slug, unit } = product;
+  const { _id, title, imageUrl, price, slug, unit, lqip } = product;
+
   const detailsUrl = `/details/${_id}/${slug}`;
   const formattedPrice = Number(price).toLocaleString("en-IN");
 
@@ -37,12 +38,14 @@ export default function ProductCard({ product, buttonText }) {
           aria-label={title}
           className="absolute inset-0 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
-          <Image
+          <SanityImage
             src={imageUrl}
             alt={title}
             fill
             sizes="(max-width: 640px) 50vw, 25vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none"
+            placeholder="blur"
+            blurDataURL={lqip}
           />
         </Link>
 
@@ -74,7 +77,8 @@ export default function ProductCard({ product, buttonText }) {
         </Link>
 
         <p className="mb-3 mt-2 text-lg font-bold tabular-nums sm:text-xl">
-          ₹{formattedPrice}{unit && `/${unit}`}
+          ₹{formattedPrice}
+          {unit && `/${unit}`}
         </p>
 
         <button

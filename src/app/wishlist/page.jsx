@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { HeartOff } from "lucide-react";
 import ProductCard from "@/components/products/ProductCard";
 import { client } from "@/sanity/client";
 import { useWishlistStore } from "@/store/useWishlistStore";
@@ -15,7 +13,8 @@ const WISHLIST_QUERY = `*[_type == "product" && _id in $ids]{
   price,
   unit,
   "slug": slug.current,
-  "imageUrl": image.asset->url
+  "imageUrl": image.asset->url,
+  "lqip": image.asset->metadata.lqip,
 }`;
 
 const gridClass = "grid grid-cols-2 gap-4 lg:grid-cols-4";

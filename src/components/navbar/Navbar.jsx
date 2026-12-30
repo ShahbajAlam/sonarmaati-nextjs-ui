@@ -26,16 +26,17 @@ export default function Navbar() {
     <nav className="px-6 py-4 flex justify-between items-center fixed top-0 w-full z-1 bg-base-100 shadow-lg">
       <Link href="/">
         <Image
-          src="/sonarmaati_logo.png"
-          width={60}
-          height={60}
+          src="/sonarmaati_logo.webp"
+          width={55}
+          height={55}
           alt="app logo"
+          loading="eager"
         />
       </Link>
 
       <div className="flex items-center gap-4">
         <Link href="/wishlist" className="relative">
-          <HeartPlus className="cursor-pointer" size={30} />
+          <HeartPlus className="cursor-pointer" />
           {wishlistCount > 0 && (
             <span className="indicator-item badge badge-primary badge-sm absolute top-full left-[50%] translate-x-[-50%] mt-1">
               {wishlistCount}
@@ -43,7 +44,7 @@ export default function Navbar() {
           )}
         </Link>
         <Link href="/cart" className="relative">
-          <ShoppingCart className="cursor-pointer" size={30} />
+          <ShoppingCart className="cursor-pointer" />
           {cartCount > 0 && (
             <span className="indicator-item badge badge-primary badge-sm absolute top-full left-[50%] translate-x-[-50%] mt-1">
               {cartCount}
@@ -51,13 +52,13 @@ export default function Navbar() {
           )}
         </Link>
         <div className="flex justify-center">
-          {isLoading && <Loader className="animate-spin" size={30} />}
+          {isLoading && <Loader className="animate-spin" />}
           {!isLoading && isLoggedIn && (
             <UserMenu name={user?.name} onLogout={handleLogout} />
           )}
           {!isLoading && !isLoggedIn && (
             <Link href="/login">
-              <CircleUserRound className="cursor-pointer" size={30} />
+              <CircleUserRound className="cursor-pointer" />
             </Link>
           )}
         </div>

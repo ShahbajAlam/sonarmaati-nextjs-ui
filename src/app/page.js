@@ -11,6 +11,7 @@ const PRODUCTS_QUERY = `*[_type == "product"] | order(_createdAt desc) {
   price,
   description,
   "imageUrl": image.asset->url,
+  "lqip": image.asset->metadata.lqip,
   unit
 }`;
 

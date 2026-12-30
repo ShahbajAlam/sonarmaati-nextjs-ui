@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { client } from "@/sanity/client";
+import { Image as SanityImage } from "next-sanity/image";
 import RazorpayCheckoutButton from "@/components/RazorpayCheckoutButton";
 import ProductDetailsSkeleton from "@/components/products/ProductDetailsSkeleton";
 import Rating from "@/components/Rating";
@@ -17,7 +17,8 @@ const PRODUCT_QUERY = `*[_type == "product" && _id == $id][0] {
   price,
   description,
   unit,
-  "imageUrl": image.asset->url
+  "imageUrl": image.asset->url,
+  "lqip": image.asset->metadata.lqip,
 }`;
 
 async function getProduct(id, slug) {
@@ -58,14 +59,14 @@ async function ProductDetailsContent({ params }) {
       <article className="grid overflow-hidden rounded-lg bg-base-200 shadow-xl md:grid-cols-2">
         <div className="relative aspect-square w-full bg-base-300">
           {product.imageUrl && (
-            <Image
+            <SanityImage
               src={product.imageUrl}
               alt={product.title}
               fill
               sizes="(max-width: 768px) 100vw, 576px"
-              loading="eager"
-              fetchPriority="high"
               className="object-cover"
+              placeholder="blur"
+              blurDataURL={product.lqip}
             />
           )}
         </div>

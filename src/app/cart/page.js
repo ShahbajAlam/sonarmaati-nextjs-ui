@@ -14,7 +14,8 @@ const CART_QUERY = `*[_type == "product" && _id in $ids]{
   price,
   unit,
   "slug": slug.current,
-  "imageUrl": image.asset->url
+  "imageUrl": image.asset->url,
+  "lqip": image.asset->metadata.lqip,
 }`;
 
 const formatPrice = (value) => `₹${Number(value).toLocaleString("en-IN")}`;

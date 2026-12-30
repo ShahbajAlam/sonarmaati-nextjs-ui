@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Image as SanityImage } from "next-sanity/image";
 
 export default function CartImage({ item }) {
   return (
@@ -8,12 +8,14 @@ export default function CartImage({ item }) {
       className="relative size-24 shrink-0 overflow-hidden rounded-md bg-base-300"
     >
       {item.imageUrl && (
-        <Image
+        <SanityImage
           src={item.imageUrl}
           alt={item.title}
           fill
           sizes="96px"
           className="object-cover"
+          placeholder="blur"
+          blurDataURL={item.lqip}
         />
       )}
     </Link>

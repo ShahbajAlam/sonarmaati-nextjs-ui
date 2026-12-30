@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/useAuthStore";
+import { Loader } from "lucide-react";
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -43,13 +44,11 @@ export default function RazorpayCheckoutButton({
   quantity = 1,
 }) {
   const router = useRouter();
-
   const { user, isLoggedIn, isLoading } = useAuthStore();
-
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
-  const handleCheckout = async () => {
+  async function handleCheckout() {
     if (isLoading || loading) return;
 
     if (!isLoggedIn || !user) {
@@ -193,7 +192,7 @@ export default function RazorpayCheckoutButton({
       setMessage(error.message || "Something went wrong.");
       setLoading(false);
     }
-  };
+  }
 
   return (
     <div>
@@ -201,15 +200,17 @@ export default function RazorpayCheckoutButton({
         type="button"
         onClick={handleCheckout}
         disabled={isLoading || loading}
-        className="rounded-lg bg-teal-700 px-6 py-3 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-lg bg-teal-700 px-6 py-3 font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 flex justify-center"
       >
-        {isLoading
-          ? "Checking..."
-          : loading
-            ? "Processing..."
-            : isLoggedIn
-              ? "Buy Now"
-              : "Login to Buy"}
+        {isLoading ? (
+          <Loader className="animate-spin" />
+        ) : loading ? (
+          <Loader className="animate-spin" />
+        ) : isLoggedIn ? (
+          "Buy Now"
+        ) : (
+          "Login to Buy"
+        )}
       </button>
 
       {message && (
